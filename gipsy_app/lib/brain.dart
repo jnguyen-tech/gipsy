@@ -414,6 +414,7 @@ class GipsyBrain extends ChangeNotifier {
   Future<void> cancel() async {
     _generation++;
     _busy = false;
+    kaijuActive = false; // stop the red strobe and shaking straight away
     await mouth.stop();
     await ears.stop();
     _setMode(GipsyMode.idle);
@@ -424,6 +425,7 @@ class GipsyBrain extends ChangeNotifier {
     _sleepTimer?.cancel();
     _generation++;
     _busy = false;
+    kaijuActive = false;
     mouth.stop();
     ears.stop();
     _setMode(GipsyMode.sleeping);
@@ -461,6 +463,7 @@ class GipsyBrain extends ChangeNotifier {
   /// App went to background: release the mic.
   Future<void> pause() async {
     _generation++;
+    kaijuActive = false;
     await ears.stop();
     await mouth.stop();
     _wakeLoopRunning = false;

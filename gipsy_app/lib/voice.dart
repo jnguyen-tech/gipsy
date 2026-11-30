@@ -183,6 +183,11 @@ class Mouth {
 
   Timer? _musicPulse;
 
+  /// Completes when the song ends or is stopped. stop() must complete it:
+  /// in a browser, stopping a song doesn't fire "complete", and without this
+  /// playMusic would wait forever (and the kaiju alert would never end).
+  Completer<void>? _musicDone;
+
   /// Plays a music file (the kaiju battle song) at [rate] (0.85 = slowed).
   /// The visor bounces to a steady beat while it plays.
   ///
@@ -196,7 +201,7 @@ class Mouth {
     double duration = 0,
   }) async {
     await finished;
-    final done = Completer<void>();
+    final done = _musicDone = Completer<void>();
     final sub = _player.onComplete.listen((_) {
       if (!done.isCompleted) done.complete();
     });
@@ -242,6 +247,7 @@ class Mouth {
       fade?.cancel();
       await _player.setVolume(1.0);
       _musicPulse?.cancel();
+      if (identical(_musicDone, done)) _musicDone = null;
       await sub.cancel();
       speaking.value = false;
       level.value = 0;
@@ -253,6 +259,8 @@ class Mouth {
 
   Future<void> stop() async {
     _musicPulse?.cancel();
+    final music = _musicDone;
+    if (music != null && !music.isCompleted) music.complete();
     _queue.clear();
     await _player.stop();
     _playing = false;
