@@ -118,13 +118,14 @@ class HubClient {
 
   /// Text -> WAV bytes in Gipsy's voice.
   /// [preset] tries another voice (a preview) without switching to it.
-  Future<Uint8List> speak(String text, {String? preset}) async {
+  /// [agent] speaks in that Nexus agent's own voice, if agents.json gives it one.
+  Future<Uint8List> speak(String text, {String? preset, String? agent}) async {
     final base = await _base();
     final r = await _http
         .post(
           Uri.parse('$base/api/tts'),
           headers: {..._headers, 'Content-Type': 'application/json'},
-          body: jsonEncode({'text': text, 'preset': ?preset}),
+          body: jsonEncode({'text': text, 'preset': ?preset, 'agent': ?agent}),
         )
         .timeout(const Duration(seconds: 60));
     if (r.statusCode != 200) throw HubException(hubDetail(r) ?? 'Voice failed (${r.statusCode})');

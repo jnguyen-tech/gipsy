@@ -66,12 +66,13 @@ class Agent:
     names: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)
     ollama_url: str = ""  # another computer's Ollama (Coyote Tango on the mini PC)
+    voice: str = ""  # voice preset for this agent's replies ("" = Gipsy's own voice)
 
     def public(self) -> dict[str, Any]:
         return {
             "key": self.key, "name": self.name, "short": self.short, "role": self.role,
             "models": self.models, "tools": self.tools, "enabled": self.enabled,
-            "keep_alive": self.keep_alive, "think": self.think,
+            "keep_alive": self.keep_alive, "think": self.think, "voice": self.voice,
         }
 
 

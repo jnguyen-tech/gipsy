@@ -256,6 +256,19 @@ def save_config_value(key: str, value: Any) -> None:
 class TtsIn(BaseModel):
     text: str
     preset: Optional[str] = None  # try another voice without switching to it
+    agent: Optional[str] = None  # speak in this Nexus agent's voice (agents.json "voice")
+
+
+def agent_voice(key: Optional[str]) -> Optional[str]:
+    """The voice preset an agent speaks with, or None for Gipsy's own voice.
+    A preset that isn't installed (Kokoro before install_better_voices.bat)
+    falls back to Gipsy's voice instead of failing."""
+    agent = AGENTS.get(key) if key and AGENTS.enabled else None
+    name = agent.voice if agent else ""
+    if not name or name not in voice_mod.PRESETS:
+        return None
+    ok, _ = VOICE.available(name)
+    return name if ok else None
 
 
 @app.post("/api/tts", dependencies=[Depends(check_key)])
@@ -265,9 +278,10 @@ async def tts(body: TtsIn) -> Response:
         raise HTTPException(400, "Nothing to say")
     if body.preset and body.preset not in voice_mod.PRESETS:
         raise HTTPException(400, f"No voice called {body.preset}")
+    preset = body.preset or agent_voice(body.agent)
     try:
         async with _voice_lock:
-            wav = await asyncio.to_thread(synthesize_wav, text, body.preset)
+            wav = await asyncio.to_thread(synthesize_wav, text, preset)
     except voice_mod.VoiceUnavailable as e:
         raise HTTPException(409, str(e))
     except Exception as e:

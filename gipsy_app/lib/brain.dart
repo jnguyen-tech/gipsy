@@ -35,6 +35,12 @@ class GipsyBrain extends ChangeNotifier {
 
   GipsyMode mode = GipsyMode.sleeping;
 
+  /// The Nexus agent whose helmet the visor wears ("gipsy", "striker", ...).
+  /// It changes when the hub hands a question to another agent, and stays
+  /// until the conversation drifts back to Gipsy.
+  String activeAgent = 'gipsy';
+  DateTime _driftEnds = DateTime(2000);
+
   /// True while the kaiju alert is playing (visor strobes, head shakes).
   bool kaijuActive = false;
   final List<ChatLine> lines = [];
@@ -61,6 +67,23 @@ class GipsyBrain extends ChangeNotifier {
 
   void _syncLevel() {
     visorLevel.value = mode == GipsyMode.speaking ? mouth.level.value : ears.level.value;
+  }
+
+  /// Switches helmets. The visor plays the drift animation; voices wait for
+  /// it (see [_afterDrift]) so you see the swap before the new agent talks.
+  void _driftTo(String? agent) {
+    if (agent == null || agent.isEmpty || agent == activeAgent) return;
+    activeAgent = agent;
+    _driftEnds = DateTime.now().add(Visor.driftDuration);
+    notifyListeners();
+  }
+
+  /// Waits until [part] (0..1) of the current drift has played.
+  Future<void> _afterDrift(double part) async {
+    final start = _driftEnds.subtract(Visor.driftDuration);
+    final at = start.add(Visor.driftDuration * part);
+    final wait = at.difference(DateTime.now());
+    if (wait > Duration.zero) await Future.delayed(wait);
   }
 
   void _setMode(GipsyMode m) {
@@ -230,12 +253,21 @@ class GipsyBrain extends ChangeNotifier {
     var gotError = false;
 
     // Keep sentence order: chain TTS requests one after another.
+    // "Drifting to Striker Eureka." is said in Gipsy's voice once the visor
+    // starts swapping helmets; the agent's own words come after the swap,
+    // in the agent's voice.
     var ttsChain = Future<void>.value();
+    String? handoff;
+    var handoffSaid = false;
     void sayInOrder(String s) {
+      final isHandoff = s == handoff;
+      final voice = isHandoff ? null : reply.agentKey;
       ttsChain = ttsChain.then((_) async {
         if (gen != _generation || !speak) return;
         try {
-          final wav = await hub.speak(s);
+          final wavFuture = hub.speak(s, agent: voice);
+          await _afterDrift(isHandoff ? 0.35 : 1.0);
+          final wav = await wavFuture;
           if (gen != _generation) return;
           mouth.enqueue(wav);
           if (mode != GipsyMode.speaking) _setMode(GipsyMode.speaking);
@@ -256,16 +288,28 @@ class GipsyBrain extends ChangeNotifier {
             reply.text += ev.text;
             // strip any <think> blocks some models put inline
             reply.text = reply.text.replaceAll(RegExp(r'<think>[\s\S]*?</think>\s*'), '');
-            for (final s in splitter.add(ev.text)) {
-              sayInOrder(s);
+            if (handoff != null && !handoffSaid && ev.text.trim() == handoff) {
+              // Said on its own, so it never merges with the agent's first words.
+              handoffSaid = true;
+              sayInOrder(handoff);
+            } else {
+              for (final s in splitter.add(ev.text)) {
+                sayInOrder(s);
+              }
             }
             notifyListeners();
           case 'tool':
             reply.tools.add(ev.text);
             notifyListeners();
-          case 'agent':
-            reply.agentName = ev.agentName;
-            reply.agentKey = ev.agent;
+          case 'start' || 'agent':
+            // The hub names the agent at the very start of the stream, before
+            // the model has loaded, so the helmet swap plays first.
+            if (ev.agent != null) {
+              reply.agentName = ev.agentName ?? reply.agentName;
+              reply.agentKey = ev.agent;
+              if (ev.type == 'agent' && ev.text.trim().isNotEmpty) handoff = ev.text.trim();
+              _driftTo(ev.agent);
+            }
             notifyListeners();
           case 'error':
             gotError = true;
@@ -400,6 +444,7 @@ class GipsyBrain extends ChangeNotifier {
 
   void clearChat() {
     lines.clear();
+    _driftTo('gipsy');
     notifyListeners();
   }
 
