@@ -40,7 +40,7 @@ your PC is. You don't type any addresses into its Settings.
 1. **Update the hub code.** Download the newest code from GitHub (or
    `git pull`) into your hub folder, like for earlier updates.
 2. **Install the web app.** Double-click `gipsy_hub\install_web_app.bat`.
-   *What it does:* downloads `Gipsy-Web.zip` (built by GitHub Actions every
+   *What it does:* downloads `Nexus-Web.zip` (built by GitHub Actions every
    time the app changes) and unzips it into `gipsy_hub\web`. Run it again
    whenever you want the newest version.
    (Docker setup: copy that `web` folder into `docker-data\hub\web`.)
@@ -111,4 +111,4 @@ same as in the native app.
 * The hub serves the built app at `/` (`find_web_dir()` in `gipsy_hub.py`)
   and tells the phone to re-check files each time, so updates show up.
 * `.github/workflows/web-app.yml` builds it on every change to the app and
-  publishes `Gipsy-Web.zip` to the `web-app` release.
+  publishes `Nexus-Web.zip` to the `web-app` release.
