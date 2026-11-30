@@ -123,6 +123,7 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         ids = [v["id"] for v in r.json()["voices"]]
         self.assertIn("commander", ids)
+        self.assertIn("commander_deep", ids)
         r = self.client.post("/api/tts", json={"text": "Hello **John**.", "preset": "northern"})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.content[:4], b"RIFF")

@@ -50,6 +50,18 @@ PRESETS: dict[str, dict[str, Any]] = {
         "grit": 0.25,
         "about": "Deep, warm and a little gravelly. Alan's voice reshaped into Gipsy's own. No extra install.",
     },
+    "commander_deep": {
+        "label": "Commander Deep (lower, slower, calm)",
+        "engine": "piper",
+        "voice": "en_GB-alan-medium",
+        # Pitch 0.89 sits between commander (0.92) and the 0.86 that was too deep.
+        "pitch": 0.89,
+        # Slower than commander (1.08): a calm, unhurried voice sounds more commanding.
+        "pace": 1.0,
+        "warmth": 0.70,
+        "grit": 0.30,
+        "about": "Commander, but lower, slower and warmer, for a calm, commanding feel. Same Alan voice, no extra install.",
+    },
     "classic": {
         "label": "Classic (the old voice)",
         "engine": "piper",
