@@ -9,6 +9,11 @@ The Gipsy apps (iPhone + Windows) talk only to this hub. It does three jobs:
 Chat can also use tools (tools.py: news, web search, prices, EMAs, economic
 data) and a markets knowledge pack (knowledge.py + knowledge/*.md, RAG).
 
+Nexus agents (agents.py + agents.json): every question first goes through a
+router that hands it to the right specialist (Striker Eureka for markets,
+Cherno Alpha for memory and school, Crimson Typhoon for the schedule), each
+with its own prompt, tools and model. Gipsy stays the one voice you hear.
+
 Ollama itself stays private on 127.0.0.1:11434. Only this hub listens on the
 network (port 8765), so your phone reaches it over Wi-Fi or Tailscale.
 
@@ -36,6 +41,8 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
 from knowledge import KnowledgePack
+import agents as agents_mod
+import memory as memory_mod
 import markets
 import briefing
 import voice as voice_mod
@@ -126,6 +133,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "timezone": "America/Chicago",
     "calendars": [],
     "market_events_enabled": True,
+    # Cherno Alpha's memory: save every question + answer in memory/chats.jsonl
+    # on this PC so "what did we talk about last time?" works. false = off.
+    "memory_log_chats": True,
     "system_prompt": (
         "You are Gipsy, a friendly robot desk companion built by John. "
         "You run fully offline on John's own PC. You speak with calm, dry "
@@ -188,6 +198,12 @@ except ImportError:
     pass
 VOICES_DIR = DATA_DIR / "voices"
 KNOWLEDGE = KnowledgePack(HERE / "knowledge", CFG["ollama_url"], CFG.get("embed_model", "nomic-embed-text"))
+
+# Nexus agents. Your own copy in the data folder wins over the one in the repo.
+AGENTS_PATH = DATA_DIR / "agents.json" if (DATA_DIR / "agents.json").exists() else HERE / "agents.json"
+AGENTS = agents_mod.Nexus(AGENTS_PATH, CFG)
+MEMORY = memory_mod.Memory(DATA_DIR / "memory", CFG)
+memory_mod.install_tools(MEMORY, _tools_module)
 
 # ------------------------------------------------------------------ auth ----
 
@@ -411,6 +427,9 @@ class ChatIn(BaseModel):
     messages: list[ChatMessage]
     model: Optional[str] = None  # "daily", "deep" or an exact Ollama tag
     think: Optional[bool] = None  # show qwen3's reasoning (slower)
+    # Which Nexus agent answers: "auto" (the router decides) or a key from
+    # agents.json, e.g. "striker", to skip the router.
+    agent: Optional[str] = None
 
 
 def resolve_model(name: Optional[str]) -> str:
@@ -421,11 +440,13 @@ def resolve_model(name: Optional[str]) -> str:
     return name
 
 
-def system_messages() -> list[dict[str, Any]]:
-    text = CFG["system_prompt"]
-    if CFG.get("tools_enabled", True) or CFG.get("knowledge_enabled", True):
-        now = datetime.now().astimezone().strftime("%A %d %B %Y, %I:%M %p %Z")
-        text += "\n\n" + CFG.get("tools_prompt", "").replace("{now}", now)
+def system_messages(agent: Optional[agents_mod.Agent] = None) -> list[dict[str, Any]]:
+    now = datetime.now().astimezone().strftime("%A %d %B %Y, %I:%M %p %Z")
+    text = AGENTS.system_prompt(agent, now) if agent else None
+    if text is None:  # Gipsy itself (or agents switched off): the prompt from config.json
+        text = CFG["system_prompt"]
+        if CFG.get("tools_enabled", True) or CFG.get("knowledge_enabled", True):
+            text += "\n\n" + CFG.get("tools_prompt", "").replace("{now}", now)
     if CFG.get("behaviour_prompt"):
         text += "\n\n" + CFG["behaviour_prompt"]
     return [{"role": "system", "content": text}]
@@ -454,33 +475,91 @@ async def knowledge_for(messages: list[dict[str, Any]]) -> tuple[Optional[str], 
     return KNOWLEDGE.as_context(hits), [c.title for _, c in hits]
 
 
+async def choose_agent(body: ChatIn, history: list[dict[str, Any]]) -> Optional[agents_mod.Route]:
+    """Step 1 of every chat: the router picks which agent answers."""
+    if not AGENTS.enabled:
+        return None
+    users = [m["content"] for m in history if m["role"] == "user"]
+    if not users:
+        return agents_mod.Route(AGENTS.home, "home")
+    loaded = await AGENTS.loaded_chat_model()
+    return await AGENTS.route(users[-1], users[-2] if len(users) > 1 else "", body.agent, loaded)
+
+
 async def stream_ollama(body: ChatIn) -> AsyncIterator[bytes]:
     """Re-emit Ollama's stream as simple NDJSON events for the apps:
+    {"type":"start","model":...,"agent":...}
+    {"type":"agent","agent":"striker","name":"Striker Eureka","text":"Drifting to Striker Eureka."}
     {"type":"thinking","text":...} {"type":"token","text":...}
     {"type":"tool","name":...,"text":...}  (a tool or the knowledge pack is in use)
-    {"type":"done","model":...}    {"type":"error","text":...}
+    {"type":"done","model":...,"agent":...}    {"type":"error","text":...}
 
-    Tool loop: send the chat with the tool list. If the model answers with
-    tool calls instead of text, run them, append the results as "tool"
-    messages and ask again, up to max_tool_rounds times.
+    Steps: (1) the router picks an agent, (2) make room in the graphics card
+    for that agent's model, (3) the tool loop: send the chat with the agent's
+    tools; if the model answers with tool calls instead of text, run them,
+    append the results as "tool" messages and ask again, up to
+    max_tool_rounds times.
     """
-    model = resolve_model(body.model)
-    think = body.think if body.think is not None else (model == CFG["deep_model"])
     history = [m.model_dump() for m in body.messages[-30:]]
-    messages: list[dict[str, Any]] = system_messages()
+    for m in history:  # "Drifting to ..." was for John's ears, not the model's
+        if m["role"] == "assistant":
+            m["content"] = AGENTS.strip_handoff(m["content"])
 
     def ev(kind: str, **kw: Any) -> bytes:
         return (json.dumps({"type": kind, **kw}) + "\n").encode()
 
-    yield ev("start", model=model, think=think)
     t0 = time.perf_counter()
+    previous = AGENTS.last_agent
+    route = await choose_agent(body, history)
+    agent = route.agent if route else None
+
+    # Which model: the app's "deep" switch still wins; otherwise the agent's own.
+    deep = body.model == "deep"
+    if deep:
+        model = CFG["deep_model"]
+    elif body.model and body.model != "daily":
+        model = body.model
+    elif agent:
+        model = await AGENTS.pick_model(agent)
+    else:
+        model = CFG["daily_model"]
+    if body.think is not None:
+        think = body.think
+    elif agent and not deep:
+        think = agent.think
+    else:
+        think = model == CFG["deep_model"]
+    ollama_url = AGENTS.url_for(agent) if agent else CFG["ollama_url"]
+    keep_alive = agent.keep_alive if agent else CFG["keep_alive"]
+
+    info = {"agent": agent.key, "agent_name": agent.name} if agent else {}
+    yield ev("start", model=model, think=think, **info)
+    if agent and route:
+        log.info("Router: %s (%s%s) -> %s", agent.name, route.how, f": {route.detail}" if route.detail else "", model)
+        AGENTS.remember_route(agent)
+        handoff = AGENTS.handoff_line(agent, previous)
+        yield ev("agent", agent=agent.key, name=agent.name, short=agent.short, how=route.how, text=handoff)
+        if handoff and AGENTS.router.get("handoff_in_reply", True):
+            # Sent as words of the reply, so the apps speak it straight away
+            # (even older app versions) while the agent's model loads.
+            yield ev("token", text=handoff + " ")
+
+    # VRAM: unload what won't fit next to this model (8b + 14b won't).
+    if not agent or not agent.ollama_url:
+        gone = await AGENTS.make_room(model)
+        if gone:
+            yield ev("tool", name="vram", text=f"Swapping models: {', '.join(gone)} out, {model} in")
+
+    messages: list[dict[str, Any]] = system_messages(agent)
     first_word: Optional[float] = None
 
-    try:
-        notes, titles = await knowledge_for(history)
-    except Exception as e:
-        log.warning("Knowledge search failed: %s", e)
-        notes, titles = None, []
+    use_knowledge = agent.knowledge if agent else True
+    notes, titles = None, []
+    if use_knowledge:
+        try:
+            notes, titles = await knowledge_for(history)
+        except Exception as e:
+            log.warning("Knowledge search failed: %s", e)
     if notes:
         yield ev("tool", name="knowledge", text="Reading my notes: " + "; ".join(t.split(" > ")[-1] for t in titles))
         messages += history[:-1] + [{"role": "system", "content": notes}] + history[-1:]
@@ -488,7 +567,21 @@ async def stream_ollama(body: ChatIn) -> AsyncIterator[bytes]:
         messages += history
 
     use_tools = bool(CFG.get("tools_enabled", True))
+    tool_list = AGENTS.tools_for(agent, TOOLS) if agent else TOOLS
+    if not tool_list:
+        use_tools = False
     rounds = int(CFG.get("max_tool_rounds", 4))
+    reply = ""
+
+    def finished() -> bytes:
+        log.info("Reply finished in %.1f s (%d chars)", time.perf_counter() - t0, len(reply))
+        if agent:
+            AGENTS.after_reply(agent, model)
+            users = [m["content"] for m in history if m["role"] == "user"]
+            if users and reply:
+                asyncio.get_running_loop().create_task(MEMORY.log_exchange(agent.name, users[-1], reply))
+        return ev("done", model=model, **info)
+
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5)) as client:
             for round_no in range(rounds + 1):
@@ -497,7 +590,7 @@ async def stream_ollama(body: ChatIn) -> AsyncIterator[bytes]:
                     "messages": messages,
                     "stream": True,
                     "think": think,
-                    "keep_alive": CFG["keep_alive"],
+                    "keep_alive": keep_alive,
                     "options": {
                         **({} if think else (CFG.get("model_options") or {})),
                         "num_ctx": CFG["context_length"],
@@ -505,10 +598,10 @@ async def stream_ollama(body: ChatIn) -> AsyncIterator[bytes]:
                 }
                 # Last round: no tools, so the model has to answer in words.
                 if use_tools and round_no < rounds:
-                    payload["tools"] = TOOLS
+                    payload["tools"] = tool_list
                 calls: list[dict[str, Any]] = []
                 content = ""
-                async with client.stream("POST", f"{CFG['ollama_url']}/api/chat", json=payload) as r:
+                async with client.stream("POST", f"{ollama_url}/api/chat", json=payload) as r:
                     if r.status_code != 200:
                         msg = (await r.aread()).decode(errors="ignore")[:300]
                         if "tools" in payload and "does not support tools" in msg:
@@ -534,9 +627,9 @@ async def stream_ollama(body: ChatIn) -> AsyncIterator[bytes]:
                             calls += msg["tool_calls"]
                         if chunk.get("done"):
                             break
+                reply += content
                 if not calls:
-                    log.info("Reply finished in %.1f s (%d chars)", time.perf_counter() - t0, len(content))
-                    yield ev("done", model=model)
+                    yield finished()
                     return
                 messages.append({"role": "assistant", "content": content, "tool_calls": calls})
                 for call in calls:
@@ -552,7 +645,7 @@ async def stream_ollama(body: ChatIn) -> AsyncIterator[bytes]:
                     log.info("Tool %s %s", name, args)
                     result = await run_tool(name, args)
                     messages.append({"role": "tool", "tool_name": name, "content": json.dumps(result, ensure_ascii=False)[:6000]})
-            yield ev("done", model=model)
+            yield finished()
     except httpx.ConnectError:
         yield ev("error", text="I can't reach Ollama on this PC. Is the Ollama app running?")
     except Exception as e:  # keep the app informed instead of hanging
@@ -643,6 +736,53 @@ async def tool_test(name: str, q: str = "") -> dict[str, Any]:
     first = {"search_news": "query", "web_search": "query", "get_price": "symbol",
              "get_emas": "symbol", "get_economic": "series", "market_calendar": "days"}.get(name, "query")
     return await run_tool(name, {first: q} if q else {})
+
+
+# ----------------------------------------------------------- Nexus agents --
+
+
+@app.get("/api/agents", dependencies=[Depends(check_key)])
+async def agents_list() -> dict[str, Any]:
+    """Every agent, its role, tools, and the model it would use right now."""
+    out = AGENTS.describe()
+    for a in out["agents"]:
+        ag = AGENTS.agents[a["key"]]
+        a["model_now"] = await AGENTS.pick_model(ag) if ag.enabled else None
+    out["loaded"] = [
+        {"model": m.get("name"), "vram_gb": round((m.get("size_vram") or 0) / 1e9, 1)} for m in await AGENTS.loaded()
+    ]
+    return out
+
+
+@app.get("/api/agents/route", dependencies=[Depends(check_key)])
+async def agents_route(q: str) -> dict[str, Any]:
+    """Try the router without chatting: /api/agents/route?q=what's gold at"""
+    if not AGENTS.enabled:
+        return {"router": False, "agent": None}
+    r = await AGENTS.route(q, loaded_model=await AGENTS.loaded_chat_model())
+    return {
+        "agent": r.agent.key, "name": r.agent.name, "how": r.how, "detail": r.detail,
+        "model": await AGENTS.pick_model(r.agent), "keyword_scores": AGENTS.keyword_scores(q),
+    }
+
+
+@app.post("/api/agents/reload", dependencies=[Depends(check_key)])
+async def agents_reload() -> dict[str, Any]:
+    """Re-read agents.json after you edit it (no restart needed)."""
+    AGENTS.load()
+    return AGENTS.describe()
+
+
+@app.get("/api/memory", dependencies=[Depends(check_key)])
+async def memory_notes() -> dict[str, Any]:
+    """Cherno Alpha's saved notes, and how many past chats it has."""
+    notes = [{k: n.get(k) for k in ("id", "text", "when")} for n in MEMORY.notes()]
+    return {"notes": notes, "chats_saved": len(MEMORY.chats()), "logging_chats": MEMORY.log_chats}
+
+
+@app.delete("/api/memory/notes/{note_id}", dependencies=[Depends(check_key)])
+async def memory_forget(note_id: str) -> dict[str, bool]:
+    return {"deleted": await MEMORY.forget(note_id)}
 
 
 # ------------------------------------------------------------- this week ----
@@ -737,21 +877,23 @@ async def health() -> dict[str, Any]:
         "tools": [t["function"]["name"] for t in TOOLS] if CFG.get("tools_enabled", True) else [],
         "knowledge_sections": len(KNOWLEDGE.chunks),
         "knowledge_mode": "embeddings" if KNOWLEDGE.use_vectors else "keywords",
+        "router": AGENTS.enabled,
+        "agents": [{"key": a.key, "name": a.name, "short": a.short} for a in AGENTS.active()] if AGENTS.enabled else [],
     }
 
 
 async def preload_model() -> None:
-    """Ask Ollama to load the daily model now (an empty request just loads it)."""
+    """Ask Ollama to load Gipsy's model now (an empty request just loads it)."""
+    model, keep = CFG["daily_model"], CFG["keep_alive"]
+    if AGENTS.enabled:
+        model, keep = await AGENTS.pick_model(AGENTS.home), AGENTS.home.keep_alive
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(180, connect=5)) as client:
             t = time.perf_counter()
-            await client.post(
-                f"{CFG['ollama_url']}/api/generate",
-                json={"model": CFG["daily_model"], "keep_alive": CFG["keep_alive"]},
-            )
-            log.info("%s is loaded and ready (%.1f s)", CFG["daily_model"], time.perf_counter() - t)
+            await client.post(f"{CFG['ollama_url']}/api/generate", json={"model": model, "keep_alive": keep})
+            log.info("%s is loaded and ready (%.1f s)", model, time.perf_counter() - t)
     except Exception as e:
-        log.warning("Couldn't preload %s: %s", CFG["daily_model"], e)
+        log.warning("Couldn't preload %s: %s", model, e)
 
 
 @app.on_event("startup")

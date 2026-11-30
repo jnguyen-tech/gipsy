@@ -9,10 +9,14 @@ import 'settings.dart';
 
 /// One event from the hub's /api/chat stream.
 class ChatEvent {
-  ChatEvent(this.type, this.text, {this.model});
-  final String type; // start | thinking | token | done | error
+  ChatEvent(this.type, this.text, {this.model, this.agent, this.agentName});
+  final String type; // start | agent | thinking | token | tool | done | error
   final String text;
   final String? model;
+
+  /// Which Nexus agent is answering, e.g. "striker" / "Striker Eureka".
+  final String? agent;
+  final String? agentName;
 }
 
 class HubInfo {
@@ -102,7 +106,13 @@ class HubClient {
     await for (final line in res.stream.transform(utf8.decoder).transform(const LineSplitter())) {
       if (line.trim().isEmpty) continue;
       final j = jsonDecode(line) as Map<String, dynamic>;
-      yield ChatEvent(j['type'] as String, (j['text'] as String?) ?? '', model: j['model'] as String?);
+      yield ChatEvent(
+        j['type'] as String,
+        (j['text'] as String?) ?? '',
+        model: j['model'] as String?,
+        agent: j['agent'] as String?,
+        agentName: (j['name'] ?? j['agent_name']) as String?,
+      );
     }
   }
 

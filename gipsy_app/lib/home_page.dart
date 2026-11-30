@@ -383,6 +383,7 @@ class _Bubble extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (!user && line.agentName != null) AgentBadge(name: line.agentName!, agentKey: line.agentKey),
                 for (final t in line.tools)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
@@ -419,6 +420,55 @@ class _Bubble extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Small tag on a reply that says which Nexus agent answered it.
+class AgentBadge extends StatelessWidget {
+  const AgentBadge({super.key, required this.name, this.agentKey});
+  final String name;
+  final String? agentKey;
+
+  static const _colors = {
+    'gipsy': GipsyColors.amber,
+    'striker': Color(0xFF6FCF97), // markets: green
+    'cherno': Color(0xFFB59CFF), // memory + school: violet
+    'crimson': Color(0xFFFF7A6B), // schedule: coral
+    'coyote': Color(0xFF7FB8E6), // scout: sky blue
+  };
+  static const _icons = {
+    'gipsy': Icons.hub,
+    'striker': Icons.show_chart,
+    'cherno': Icons.menu_book,
+    'crimson': Icons.event_note,
+    'coyote': Icons.radar,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _colors[agentKey] ?? GipsyColors.steel;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: 0.12),
+          border: Border.all(color: c.withValues(alpha: 0.6)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_icons[agentKey] ?? Icons.smart_toy, size: 12, color: c),
+            const SizedBox(width: 5),
+            Text(
+              name.toUpperCase(),
+              style: TextStyle(color: c, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2),
+            ),
+          ],
         ),
       ),
     );

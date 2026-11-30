@@ -9,6 +9,7 @@ import asyncio
 import json
 import socket
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -175,6 +176,8 @@ class ChatLoopTests(unittest.TestCase):
     def setUp(self):
         gipsy_hub.CFG["ollama_url"] = f"http://127.0.0.1:{PORT}"
         gipsy_hub.KNOWLEDGE.ollama_url = gipsy_hub.CFG["ollama_url"]
+        gipsy_hub.AGENTS.last_agent = None
+        gipsy_hub.MEMORY.folder = Path(tempfile.mkdtemp())
         SEEN.clear()
 
     def test_tool_call_round_trip(self):
@@ -184,7 +187,9 @@ class ChatLoopTests(unittest.TestCase):
         self.assertIn("tool", kinds)
         self.assertEqual(kinds[-1], "done")
         text = "".join(e["text"] for e in evs if e["type"] == "token")
-        self.assertTrue(text.startswith("Gold is "), text)
+        # Gold is a markets question, so Gipsy hands it to Striker Eureka first.
+        self.assertTrue(text.startswith("Drifting to Striker Eureka. Gold is "), text)
+        self.assertEqual(evs[-1]["agent"], "striker")
         self.assertEqual(len(SEEN), 2)
         self.assertIn("tools", SEEN[0])
         sys_prompt = SEEN[0]["messages"][0]["content"]
@@ -194,7 +199,7 @@ class ChatLoopTests(unittest.TestCase):
     def test_knowledge_is_injected(self):
         body = gipsy_hub.ChatIn(messages=[{"role": "user", "content": "Explain the death cross on EMAs"}])
         evs = run(collect(body))
-        self.assertEqual(evs[1]["name"], "knowledge")
+        self.assertIn("knowledge", [e.get("name") for e in evs if e["type"] == "tool"])
         msgs = SEEN[0]["messages"]
         self.assertEqual(msgs[-1]["role"], "user")
         self.assertIn("knowledge pack", msgs[-2]["content"])

@@ -18,7 +18,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-COPY *.py ./
+COPY *.py agents.json ./
 COPY knowledge ./knowledge
 
 # Run as a normal user, not root.
