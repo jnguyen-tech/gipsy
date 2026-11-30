@@ -133,11 +133,11 @@ class _SettingsPageState extends State<SettingsPage> {
               onChanged: (v) => setState(() => s.showThinking = v),
             ),
             const SizedBox(height: 24),
-            Center(child: Image.asset('assets/brand/armored_g.png', width: 56, height: 56)),
+            Center(child: Image.asset('assets/brand/nexus.png', width: 56, height: 56)),
             const SizedBox(height: 6),
             const Center(
               child: Text(
-                'Gipsy 1.0 · runs 100% on your own PC',
+                'Nexus 1.0 · Gipsy runs 100% on your own PC',
                 style: TextStyle(color: GipsyColors.steel, fontSize: 12),
               ),
             ),

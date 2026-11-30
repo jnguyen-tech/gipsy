@@ -1,13 +1,13 @@
 {
-    "name": "Gipsy",
-    "short_name": "Gipsy",
+    "name": "Nexus",
+    "short_name": "Nexus",
     "id": "./",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
     "background_color": "#0A0F1C",
     "theme_color": "#0A0F1C",
-    "description": "Gipsy, your local AI assistant. Talks to Gipsy Hub on your own PC.",
+    "description": "Nexus: Gipsy and your local AI agents. Talks to the hub on your own PC.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

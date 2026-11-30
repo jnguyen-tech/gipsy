@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+  <linearGradient id="gTile" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4A505A"/>
+    <stop offset="1" stop-color="#1A1D23"/>
+  </linearGradient>
+  <linearGradient id="gEdge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6E7580"/>
+    <stop offset="0.5" stop-color="#2A2E36"/>
+    <stop offset="1" stop-color="#0B0D10"/>
+  </linearGradient>
+  <radialGradient id="gPlate" cx="0.5" cy="0.45" r="0.65">
+    <stop offset="0" stop-color="#2A1A10"/>
+    <stop offset="0.45" stop-color="#1B1D22"/>
+    <stop offset="1" stop-color="#14171C"/>
+  </radialGradient>
+  <radialGradient id="gCore" cx="0.5" cy="0.5" r="0.6">
+    <stop offset="0" stop-color="#FFB347"/>
+    <stop offset="0.7" stop-color="#FF8A1F"/>
+    <stop offset="1" stop-color="#C2500C"/>
+  </radialGradient>
+  <linearGradient id="gLink" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFB347"/>
+    <stop offset="1" stop-color="#FF8A1F"/>
+  </linearGradient>
+  <filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs>
+  <rect width="1024" height="1024" fill="url(#gTile)"/>
+  <rect x="72" y="72" width="880" height="880" rx="190" fill="url(#gPlate)" stroke="url(#gEdge)" stroke-width="8"/>
+  <g transform="translate(512 512) scale(0.8) translate(-512 -512)"><g filter="url(#fGlow)"><polygon points="512.0,240.0 787.8,440.4 682.5,764.6 341.5,764.6 236.2,440.4" fill="none" stroke="#C2500C" stroke-opacity="0.9" stroke-width="12" stroke-linejoin="round"/><line x1="512.0" y1="417.8" x2="512.0" y2="240.0" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="618.7" y1="495.3" x2="787.8" y2="440.4" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="578.0" y1="620.8" x2="682.5" y2="764.6" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="446.0" y1="620.8" x2="341.5" y2="764.6" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="405.3" y1="495.3" x2="236.2" y2="440.4" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><circle cx="512.0" cy="240.0" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="512.0" cy="240.0" r="18" fill="#FFB347"/><circle cx="787.8" cy="440.4" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="787.8" cy="440.4" r="18" fill="#FFB347"/><circle cx="682.5" cy="764.6" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="682.5" cy="764.6" r="18" fill="#FFB347"/><circle cx="341.5" cy="764.6" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="341.5" cy="764.6" r="18" fill="#FFB347"/><circle cx="236.2" cy="440.4" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="236.2" cy="440.4" r="18" fill="#FFB347"/><polygon points="512.0,408.0 628.0,492.3 583.7,628.7 440.3,628.7 396.0,492.3" fill="url(#gCore)" stroke="#FFB347" stroke-width="10" stroke-linejoin="round"/><polygon points="512.0,466.6 572.3,510.4 549.3,581.3 474.7,581.3 451.7,510.4" fill="#FFE2A8" opacity="0.95"/></g><polygon points="512.0,240.0 787.8,440.4 682.5,764.6 341.5,764.6 236.2,440.4" fill="none" stroke="#C2500C" stroke-opacity="0.9" stroke-width="12" stroke-linejoin="round"/><line x1="512.0" y1="417.8" x2="512.0" y2="240.0" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="618.7" y1="495.3" x2="787.8" y2="440.4" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="578.0" y1="620.8" x2="682.5" y2="764.6" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="446.0" y1="620.8" x2="341.5" y2="764.6" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><line x1="405.3" y1="495.3" x2="236.2" y2="440.4" stroke="url(#gLink)" stroke-width="22" stroke-linecap="round"/><circle cx="512.0" cy="240.0" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="512.0" cy="240.0" r="18" fill="#FFB347"/><circle cx="787.8" cy="440.4" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="787.8" cy="440.4" r="18" fill="#FFB347"/><circle cx="682.5" cy="764.6" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="682.5" cy="764.6" r="18" fill="#FFB347"/><circle cx="341.5" cy="764.6" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="341.5" cy="764.6" r="18" fill="#FFB347"/><circle cx="236.2" cy="440.4" r="56" fill="#14171C" stroke="#FF8A1F" stroke-width="18"/><circle cx="236.2" cy="440.4" r="18" fill="#FFB347"/><polygon points="512.0,408.0 628.0,492.3 583.7,628.7 440.3,628.7 396.0,492.3" fill="url(#gCore)" stroke="#FFB347" stroke-width="10" stroke-linejoin="round"/><polygon points="512.0,466.6 572.3,510.4 549.3,581.3 474.7,581.3 451.7,510.4" fill="#FFE2A8" opacity="0.95"/></g></svg>

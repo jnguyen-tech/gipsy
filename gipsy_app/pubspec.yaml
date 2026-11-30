@@ -99,23 +99,24 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-# Run `dart run flutter_launcher_icons` after changing the icon.
+# The Nexus icons are made by branding/nexus_logo.mjs, which already writes
+# every platform file. `dart run flutter_launcher_icons` also works as a backup.
 flutter_launcher_icons:
-  image_path: "assets/icon/armored_visor_1024.png"
+  image_path: "assets/icon/nexus_square_1024.png"
   ios: true
   remove_alpha_ios: true
   android: "launcher_icon"
-  adaptive_icon_background: "#0A0F1C"
-  adaptive_icon_foreground: "assets/icon/armored_visor_1024.png"
+  adaptive_icon_background: "#16191E"
+  adaptive_icon_foreground: "assets/icon/nexus_foreground_1024.png"
   macos:
     generate: true
-    image_path: "assets/icon/armored_g_1024.png"
+    image_path: "assets/icon/nexus_1024.png"
   windows:
     generate: true
-    image_path: "assets/icon/armored_g_1024.png"
+    image_path: "assets/icon/nexus_1024.png"
     icon_size: 256
   web:
     generate: true
-    image_path: "assets/icon/armored_visor_1024.png"
+    image_path: "assets/icon/nexus_square_1024.png"
     background_color: "#0A0F1C"
     theme_color: "#FF9A1F"
