@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Gipsy: a local AI desk companion" width="100%">
+  <img src="docs/images/banner.png" alt="Nexus: Gipsy and five local AI agents" width="100%">
 </p>
 
 <p align="center">
-  <b>A voice assistant that runs entirely on my own PC</b>, with native apps for Windows, iPhone, Android, Mac and Linux, and a 3D-printable desk robot to live in.
+  <b>Nexus is a multi-agent AI hub that runs entirely on my own PC.</b> Gipsy is its voice: you talk to Gipsy, and Gipsy hands work to the right specialist agent. It has native apps for Windows, iPhone, Android, Mac and Linux, and a 3D-printable desk robot to live in.
 </p>
 
 <p align="center">
@@ -73,9 +73,13 @@ flowchart LR
 
 Behind the head, holographic rings turn slowly and embers drift upward. The rings spin faster while Gipsy thinks, and the scene flashes on every mode change.
 
-![Gipsy's three logos](docs/images/logos.png)
+### The Nexus logo
 
-Logos: the **Armored Visor** is the iPhone icon, the **Armored G** is the Windows icon and the in-app logo, and the **Reactor Core** spins while Gipsy is thinking.
+![The Nexus app icon, small icon and NEXUS lockup](docs/images/nexus-brand.png)
+
+The **Nexus** mark is one glowing core (Gipsy, the router) linked to five nodes (the specialist agents), on a dark steel tile. It is the app icon on every platform and the logo inside the app. The **Reactor Core** still spins while Gipsy is thinking. The logo is drawn as code in [branding/nexus_logo.mjs](branding/nexus_logo.mjs), which also exports every icon size ([branding/README.md](branding/README.md)).
+
+When agent routing arrives, Gipsy will announce each handoff as *drifting*, for example "Drifting to Striker Eureka".
 
 ## The desk bot
 
@@ -291,6 +295,7 @@ Tests (no internet or Ollama needed): `cd gipsy_hub` then `python -m unittest di
 ## Files
 
 ```
+branding/            the Nexus logo as code (SVG) + the script that exports every icon size
 gipsy_app/web/       the web version's PWA files (manifest, icons, iPhone full-screen settings)
 gipsy_app/lib/
   main.dart          app start, pauses the mic when the phone app is in the background

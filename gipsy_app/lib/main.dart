@@ -60,7 +60,7 @@ class _GipsyAppState extends State<GipsyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gipsy',
+      title: 'Nexus',
       debugShowCheckedModeBanner: false,
       theme: gipsyTheme(),
       home: _started ? HomePage(brain: brain) : _TapToStart(onStart: _startFromTap),
@@ -90,11 +90,11 @@ class _TapToStart extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(24),
-                  child: Image.asset('assets/brand/armored_visor.png', width: 132, height: 132),
+                  child: Image.asset('assets/brand/nexus.png', width: 132, height: 132),
                 ),
                 const SizedBox(height: 28),
                 const Text(
-                  'GIPSY',
+                  'NEXUS',
                   style: TextStyle(
                     letterSpacing: 8,
                     fontWeight: FontWeight.w800,

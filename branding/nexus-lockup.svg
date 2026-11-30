@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 320" width="1180" height="320">
+<defs>
+  <linearGradient id="gTile" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4A505A"/>
+    <stop offset="1" stop-color="#1A1D23"/>
+  </linearGradient>
+  <linearGradient id="gEdge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6E7580"/>
+    <stop offset="0.5" stop-color="#2A2E36"/>
+    <stop offset="1" stop-color="#0B0D10"/>
+  </linearGradient>
+  <radialGradient id="gPlate" cx="0.5" cy="0.45" r="0.65">
+    <stop offset="0" stop-color="#2A1A10"/>
+    <stop offset="0.45" stop-color="#1B1D22"/>
+    <stop offset="1" stop-color="#14171C"/>
+  </radialGradient>
+  <radialGradient id="gCore" cx="0.5" cy="0.5" r="0.6">
+    <stop offset="0" stop-color="#FFB347"/>
+    <stop offset="0.7" stop-color="#FF8A1F"/>
+    <stop offset="1" stop-color="#C2500C"/>
+  </radialGradient>
+  <linearGradient id="gLink" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFB347"/>
+    <stop offset="1" stop-color="#FF8A1F"/>
+  </linearGradient>
+  <filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs><g transform="translate(170 160) scale(0.36) translate(-512 -530)"><polygon points="512.0,240.0 787.8,440.4 682.5,764.6 341.5,764.6 236.2,440.4" fill="none" stroke="#E6E9EE" stroke-opacity="0.55" stroke-width="12" stroke-linejoin="round"/><line x1="512.0" y1="417.8" x2="512.0" y2="240.0" stroke="#E6E9EE" stroke-width="22" stroke-linecap="round"/><line x1="618.7" y1="495.3" x2="787.8" y2="440.4" stroke="#E6E9EE" stroke-width="22" stroke-linecap="round"/><line x1="578.0" y1="620.8" x2="682.5" y2="764.6" stroke="#E6E9EE" stroke-width="22" stroke-linecap="round"/><line x1="446.0" y1="620.8" x2="341.5" y2="764.6" stroke="#E6E9EE" stroke-width="22" stroke-linecap="round"/><line x1="405.3" y1="495.3" x2="236.2" y2="440.4" stroke="#E6E9EE" stroke-width="22" stroke-linecap="round"/><circle cx="512.0" cy="240.0" r="56" fill="#14171C" stroke="#E6E9EE" stroke-width="18"/><circle cx="512.0" cy="240.0" r="18" fill="#E6E9EE"/><circle cx="787.8" cy="440.4" r="56" fill="#14171C" stroke="#E6E9EE" stroke-width="18"/><circle cx="787.8" cy="440.4" r="18" fill="#E6E9EE"/><circle cx="682.5" cy="764.6" r="56" fill="#14171C" stroke="#E6E9EE" stroke-width="18"/><circle cx="682.5" cy="764.6" r="18" fill="#E6E9EE"/><circle cx="341.5" cy="764.6" r="56" fill="#14171C" stroke="#E6E9EE" stroke-width="18"/><circle cx="341.5" cy="764.6" r="18" fill="#E6E9EE"/><circle cx="236.2" cy="440.4" r="56" fill="#14171C" stroke="#E6E9EE" stroke-width="18"/><circle cx="236.2" cy="440.4" r="18" fill="#E6E9EE"/><polygon points="512.0,408.0 628.0,492.3 583.7,628.7 440.3,628.7 396.0,492.3" fill="url(#gCore)" stroke="#FFB347" stroke-width="10" stroke-linejoin="round"/><polygon points="512.0,466.6 572.3,510.4 549.3,581.3 474.7,581.3 451.7,510.4" fill="#FFE2A8" opacity="0.95"/></g><polygon points="346,40 356,40 330,280 320,280" fill="#FF8A1F"/><g transform="translate(360 80) scale(0.8) translate(50 0) skewX(-14)" fill="#E6E9EE"><path transform="translate(0 0)" d="M0,0 H44 L126,128 V0 H170 V200 H126 L44,72 V200 H0 Z" fill-rule="evenodd"/><path transform="translate(198 0)" d="M0,0 H146 L132,40 H44 V80 H124 V120 H44 V160 H140 L126,200 H0 Z" fill-rule="evenodd"/><path transform="translate(372 0)" d="M0,0 H50 L88,70 L126,0 H176 L113,100 L176,200 H126 L88,130 L50,200 H0 L63,100 Z" fill-rule="evenodd"/><path transform="translate(576 0)" d="M0,0 H44 V150 L54,160 H112 L122,150 V0 H166 V160 L126,200 H40 L0,160 Z" fill-rule="evenodd"/><path transform="translate(770 0)" d="M30,0 H160 L146,40 H54 L44,50 V72 L54,80 H130 L160,110 V170 L130,200 H0 L14,160 H106 L116,150 V128 L106,120 H30 L0,90 V30 Z" fill-rule="evenodd"/></g></svg>

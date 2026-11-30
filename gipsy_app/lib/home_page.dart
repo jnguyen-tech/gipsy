@@ -81,7 +81,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: Image.asset('assets/brand/armored_g.png', width: 26, height: 26),
+                child: Image.asset('assets/brand/nexus.png', width: 26, height: 26),
               ),
               const SizedBox(width: 10),
               const Column(
@@ -89,7 +89,7 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'GIPSY',
+                    'NEXUS',
                     style: TextStyle(
                       letterSpacing: 5,
                       fontWeight: FontWeight.w800,
@@ -99,7 +99,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   SizedBox(height: 3),
-                  TrackedLabel('Local AI Assistant', size: 8.5),
+                  TrackedLabel('Gipsy · Local AI', size: 8.5),
                 ],
               ),
             ],
