@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'agent_look.dart';
 import 'brain.dart';
 import 'settings_page.dart';
 import 'theme.dart';
@@ -54,14 +55,19 @@ class _HomePageState extends State<HomePage> {
     brain.ask(t);
   }
 
-  String get _modeLabel => switch (brain.mode) {
-    GipsyMode.sleeping =>
-      brain.settings.wakeWord && brain.micAllowed ? 'Sleeping · say "Hey Gipsy" or tap' : 'Sleeping · tap to wake',
-    GipsyMode.idle => 'Awake',
-    GipsyMode.listening => 'Listening...',
-    GipsyMode.thinking => 'Thinking...',
-    GipsyMode.speaking => 'Speaking',
-  };
+  String get _modeLabel {
+    final who = brain.activeAgent == 'gipsy' ? '' : '${AgentLook.of(brain.activeAgent).name} · ';
+    return switch (brain.mode) {
+      GipsyMode.sleeping => _sleepLabel,
+      GipsyMode.idle => '${who}Awake',
+      GipsyMode.listening => '${who}Listening...',
+      GipsyMode.thinking => '${who}Thinking...',
+      GipsyMode.speaking => '${who}Speaking',
+    };
+  }
+
+  String get _sleepLabel =>
+      brain.settings.wakeWord && brain.micAllowed ? 'Sleeping · say "Hey Gipsy" or tap' : 'Sleeping · tap to wake';
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +180,13 @@ class _HeadPanel extends StatelessWidget {
                 brain.wakeAndListen();
               }
             },
-            child: Visor(mode: brain.mode, level: brain.visorLevel, size: visorSize, alert: brain.kaijuActive),
+            child: Visor(
+              mode: brain.mode,
+              level: brain.visorLevel,
+              size: visorSize,
+              alert: brain.kaijuActive,
+              agent: brain.activeAgent,
+            ),
           ),
           const SizedBox(height: 12),
           ChamferPanel(
@@ -196,7 +208,9 @@ class _HeadPanel extends StatelessWidget {
                         style: TextStyle(
                           letterSpacing: 1.6,
                           fontSize: 13,
-                          color: brain.mode == GipsyMode.sleeping ? GipsyColors.steel : GipsyColors.amber,
+                          color: brain.mode == GipsyMode.sleeping
+                              ? GipsyColors.steel
+                              : AgentLook.of(brain.activeAgent).accent,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -378,7 +392,11 @@ class _Bubble extends StatelessWidget {
             cutBottomRight: user,
             accent: !user,
             fill: user ? const Color(0xFF3A230C) : GipsyColors.navy,
-            border: user ? GipsyColors.amberDeep : GipsyColors.armorEdge,
+            border: user
+                ? GipsyColors.amberDeep
+                : (line.agentKey != null && line.agentKey != 'gipsy'
+                      ? AgentLook.of(line.agentKey).accent
+                      : GipsyColors.armorEdge),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,24 +450,11 @@ class AgentBadge extends StatelessWidget {
   final String name;
   final String? agentKey;
 
-  static const _colors = {
-    'gipsy': GipsyColors.amber,
-    'striker': Color(0xFF6FCF97), // markets: green
-    'cherno': Color(0xFFB59CFF), // memory + school: violet
-    'crimson': Color(0xFFFF7A6B), // schedule: coral
-    'coyote': Color(0xFF7FB8E6), // scout: sky blue
-  };
-  static const _icons = {
-    'gipsy': Icons.hub,
-    'striker': Icons.show_chart,
-    'cherno': Icons.menu_book,
-    'crimson': Icons.event_note,
-    'coyote': Icons.radar,
-  };
-
   @override
   Widget build(BuildContext context) {
-    final c = _colors[agentKey] ?? GipsyColors.steel;
+    final look = AgentLook.of(agentKey);
+    final known = AgentLook.all.any((a) => a.key == agentKey);
+    final c = known ? look.accent : GipsyColors.steel;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
@@ -462,7 +467,7 @@ class AgentBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icons[agentKey] ?? Icons.smart_toy, size: 12, color: c),
+            Icon(known ? look.icon : Icons.smart_toy, size: 12, color: c),
             const SizedBox(width: 5),
             Text(
               name.toUpperCase(),

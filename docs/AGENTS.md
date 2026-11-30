@@ -112,6 +112,61 @@ the reply. The "Drifting to..." line is also sent as the first words of the
 reply, so even an older app speaks it. The hub removes that line from the
 history again, so the models don't start copying it.
 
+### 7. The drift: each agent wears its own helmet
+
+![The five helmets](images/helmets.png)
+
+When the hub hands a question to another agent, the head on screen now
+changes into that agent's helmet. All five are original designs in the same
+family (dark steel plates, sharp facets, no side fins). Only the silhouette,
+the visor and one accent colour change, and the colours match the badges:
+
+| Agent | Helmet | Accent |
+| --- | --- | --- |
+| Gipsy Danger | Vanguard: heavy brow over a narrow visor slit | orange |
+| Striker Eureka | Arrowhead: pointed crown, rising chevron visor, "chart bars" on the brow | green |
+| Cherno Alpha | Vault: broad and squared, visor split into six memory cells, data lights on top | violet |
+| Crimson Typhoon | Dial: octagon face, round lens ringed by twelve clock ticks | coral |
+| Coyote Tango | Scout: low wedge, thin slit visor, antenna with a blinking tip | sky blue |
+
+![The drift](images/drift.gif)
+
+How the drift plays (`Visor` in `gipsy_app/lib/visor.dart`, 1.5 seconds):
+
+1. **The node lights.** The small five-node Nexus logo in the top-left corner
+   of the head sends a pulse from its core (the router) to the new agent's
+   node, which flares in that agent's colour.
+2. **The visor flickers** with static, like the old helmet is losing signal.
+3. **The helmet swaps.** A scan line sweeps down the head: above the line is
+   the new helmet, below it the old one.
+4. **The colour takes over.** The visor glow, the halo, the rings, the
+   embers and the collar stripes blend into the new colour, then a bloom flash
+   locks it in.
+
+![Drift step by step](images/drift-steps.png)
+
+Why the timing works: the hub sends the agent in the very first stream event
+(`start`), straight after the router decides and before the agent's model is
+loaded into the graphics card. The app starts the drift there. Gipsy says
+"Drifting to Striker Eureka." once the helmet starts swapping, and the
+agent's own words wait until the swap has finished (`_afterDrift` in
+`brain.dart`). The voice is still made in the background meanwhile, so
+nothing gets slower.
+
+The helmet stays on until the router sends the conversation back to Gipsy
+(or you press New chat). The status line under the head and the reply's
+border use the agent's colour too.
+
+**Each agent's voice.** `agents.json` has a `"voice"` for every agent: a
+preset from Settings > Voice, or empty for Gipsy's own voice. Out of the box
+Striker speaks with "northern" and Cherno with "obadiah" (both Piper, no extra
+install); Crimson and Coyote use Gipsy's voice. The "Drifting to..." line is
+always said by Gipsy. If a preset isn't installed (a Kokoro one before
+`install_better_voices.bat`), that agent falls back to Gipsy's voice.
+
+To see every helmet and the drift on your PC without the hub:
+`flutter run -t tool/visor_gallery.dart` in `gipsy_app`.
+
 ## Try it by voice on your PC
 
 1. Pull the latest code, then double-click `start_hub.bat` (or restart the

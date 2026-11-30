@@ -131,6 +131,26 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(self.hub.VOICE.preset_name, "northern")
         self.assertIn("problems", self.client.get("/api/health").json())
 
+    def test_agent_voice(self):
+        """Each Nexus agent can speak with its own preset (agents.json "voice")."""
+        used = []
+        self.hub.VOICE._raw = lambda text, p: used.append(p.get("voice")) or (tone(seconds=0.1), 22050)
+        striker = self.hub.AGENTS.get("striker")
+        saved = striker.voice
+        try:
+            striker.voice = "northern"
+            r = self.client.post("/api/tts", json={"text": "Gold is up.", "agent": "striker"})
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(used[-1], "en_GB-northern_english_male-medium")
+            # unknown preset or no agent -> Gipsy's own voice, never an error
+            striker.voice = "nope"
+            self.assertEqual(self.client.post("/api/tts", json={"text": "Hi.", "agent": "striker"}).status_code, 200)
+            self.assertIsNone(self.hub.agent_voice("striker"))
+            self.assertIsNone(self.hub.agent_voice("gipsy"))
+            self.assertIsNone(self.hub.agent_voice(None))
+        finally:
+            striker.voice = saved
+
     def test_pace_slider(self):
         saved = self.hub.CFG.get("voice_pace_override")
         try:

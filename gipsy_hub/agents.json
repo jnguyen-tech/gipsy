@@ -1,5 +1,5 @@
 {
-  "_about": "Nexus agents. Each agent is a role inside the one hub: its own prompt, tools and model. Gipsy Danger is the router and the one voice John talks to. Edit this file and restart the hub to change models, prompts, tools or keywords. See docs/AGENTS.md.",
+  "_about": "Nexus agents. Each agent is a role inside the one hub: its own prompt, tools and model. Gipsy Danger is the router and the one voice John talks to. Edit this file and restart the hub to change models, prompts, tools, keywords or voices. \"voice\" is a preset from Settings > Voice (empty = Gipsy's own voice). See docs/AGENTS.md.",
 
   "router": {
     "enabled": true,
@@ -34,6 +34,7 @@
       "role": "Router and general chat: small talk, weather, general news and web questions, anything that doesn't belong to a specialist.",
       "models": ["qwen3:8b"],
       "keep_alive": "30m",
+      "voice": "",
       "think": false,
       "tools": ["get_weather", "search_news", "web_search", "get_price", "add_task", "get_week_agenda"],
       "knowledge": true,
@@ -49,6 +50,7 @@
       "role": "Markets: stocks, prices, EMAs and charts, gold, silver, bonds and yields, the dollar, crypto, housing, earnings and Fed events, John's local portfolio.",
       "models": ["qwen3:14b", "qwen3:8b"],
       "keep_alive": "4m",
+      "voice": "northern",
       "think": false,
       "tools": ["get_price", "get_emas", "get_economic", "market_calendar", "get_portfolio", "search_news", "web_search"],
       "knowledge": true,
@@ -71,6 +73,7 @@
       "role": "Memory and school: notes John asked to remember, what was said in past chats, classes, homework and study help (Moodle now, Canvas later).",
       "models": ["qwen3:8b"],
       "keep_alive": "30m",
+      "voice": "obadiah",
       "think": false,
       "tools": ["remember", "recall", "get_week_agenda", "add_task", "web_search"],
       "knowledge": false,
@@ -91,6 +94,7 @@
       "role": "Scheduler: reminders and to-do items, appointments, this week's plan and briefing, what's due when, market-event dates.",
       "models": ["qwen3:4b", "qwen3:8b"],
       "keep_alive": "10m",
+      "voice": "",
       "think": false,
       "tools": ["get_week_agenda", "add_task", "complete_task", "market_calendar"],
       "knowledge": false,
@@ -113,6 +117,7 @@
       "ollama_url": "",
       "wake_on_lan_mac": "",
       "keep_alive": "-1",
+      "voice": "",
       "think": false,
       "tools": ["get_week_agenda", "market_calendar"],
       "knowledge": false,
