@@ -194,24 +194,24 @@ You can change what Gipsy says with `kaiju_line`. Restart the hub after editing.
 The apps are compiled on GitHub's free cloud machines. That way you don't need a Mac or Visual Studio. You need a GitHub repository for this. Claude can set it up when you say go.
 
 1. Put this folder in a GitHub repo (private is fine).
-2. Open the repo's **Actions** tab, choose **Build Gipsy apps**, and click **Run workflow**. A run takes about 10 to 15 minutes.
+2. Open the repo's **Actions** tab, choose **Build Nexus apps**, and click **Run workflow**. A run takes about 10 to 15 minutes.
 3. Download what you need from the bottom of the finished run:
 
 | Device | File | Install |
 |---|---|---|
-| Windows PC or laptop | gipsy-windows | Unzip and run `gipsy.exe` (see below) |
+| Windows PC or laptop | nexus-windows | Unzip and run `Nexus.exe` (see below) |
 | iPhone / iPad | (no download) | **Easiest:** the web version, added to the Home Screen from Safari. No App Store, no re-signing. See [docs/WEB-APP.md](docs/WEB-APP.md). |
-| iPhone / iPad | gipsy-ios-unsigned | Or the native app with Sideloadly (see below) |
-| Android phone or tablet | gipsy-android | Open the `.apk` on the phone and allow "Install unknown apps" once. No re-signing. |
-| Mac | gipsy-mac | Unzip, drag to Applications, then right-click → Open the first time (it's unsigned) |
-| Linux | gipsy-linux | Extract and run `./gipsy` (needs `pulseaudio-utils` for the mic) |
+| iPhone / iPad | nexus-ios-unsigned | Or the native app with Sideloadly (see below) |
+| Android phone or tablet | nexus-android | Open the `.apk` on the phone and allow "Install unknown apps" once. No re-signing. |
+| Mac | nexus-mac | Unzip, drag to Applications, then right-click → Open the first time (it's unsigned) |
+| Linux | nexus-linux | Extract and run `./nexus` (needs `pulseaudio-utils` for the mic) |
 
 > A private repo gets 2,000 free Action minutes a month. Mac minutes count 10×, so each iPhone build uses about 100 of them. That's enough for roughly 15 iPhone builds a month. A public repo has no limit.
 
 ### Windows
 
-1. Unzip `Gipsy-Windows.zip` to `D:\Gipsy\app`.
-2. Run `gipsy.exe`. If SmartScreen appears, click "More info" and then "Run anyway". This happens because the app isn't code-signed.
+1. Unzip `Nexus-Windows.zip` to `D:\Gipsy\app`.
+2. Run `Nexus.exe`. If SmartScreen appears, click "More info" and then "Run anyway". This happens because the app isn't code-signed.
 3. Right-click it in the taskbar and choose **Pin to taskbar**.
 4. Open Settings (the sliders icon). On the PC that runs the hub, set Home Wi-Fi to `http://127.0.0.1:8765`.
 
@@ -223,10 +223,10 @@ Apple only lets a free Apple ID install your own app for **7 days at a time**. A
 
 1. On the PC, install **Sideloadly** (sideloadly.io) and **iTunes from apple.com** (not the Microsoft Store version).
 2. Plug in the iPhone and trust the computer.
-3. Drag `Gipsy-unsigned.ipa` into Sideloadly, enter your Apple ID, and click **Start**.
+3. Drag `Nexus-unsigned.ipa` into Sideloadly, enter your Apple ID, and click **Start**.
 4. On the iPhone, go to Settings → General → VPN & Device Management, tap your Apple ID, and tap **Trust**.
 5. Turn on **Developer Mode** (Settings → Privacy & Security → Developer Mode) and restart the phone.
-6. Open Gipsy. Allow the microphone and local network access. In Settings, enter the Home Wi-Fi and Tailscale addresses, then tap **Test**.
+6. Open Nexus. Allow the microphone and local network access. In Settings, enter the Home Wi-Fi and Tailscale addresses, then tap **Test**.
 
 **The 7-day limit:** when the app stops opening, plug the phone in and click Start in Sideloadly again. Your settings are kept. Sideloadly's "Automatic refresh" option can do this over Wi-Fi while the PC is on. An Apple Developer account ($99 a year) removes the limit. It isn't needed for now.
 
@@ -331,7 +331,7 @@ gipsy_hub/
   tests/             offline tests with a fake Ollama
   Dockerfile         the hub's container image
 .github/workflows/build-apps.yml   free cloud builds for Windows + iPhone
-.github/workflows/web-app.yml      builds the web app and publishes Gipsy-Web.zip
+.github/workflows/web-app.yml      builds the web app and publishes Nexus-Web.zip
 .github/workflows/hub-docker.yml   builds the hub image and runs its tests on every push
 docker-compose.yml   hub + Open WebUI (+ Home Assistant) in one command
 .env.example         settings for docker-compose (copy to .env)

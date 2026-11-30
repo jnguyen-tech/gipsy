@@ -1,9 +1,9 @@
-# Builds the web version of the Gipsy app (for iPhone/iPad "Add to Home Screen").
+# Builds the web version of the Nexus app (for iPhone/iPad "Add to Home Screen").
 #
 # - On a pull request: just checks that it still builds.
-# - On main (or Run workflow): also publishes Gipsy-Web.zip to the "web-app"
+# - On main (or Run workflow): also publishes Nexus-Web.zip to the "web-app"
 #   release, where gipsy_hub\install_web_app.bat downloads it from.
-name: Gipsy web app
+name: Nexus web app
 
 on:
   push:
@@ -37,11 +37,11 @@ jobs:
       # --no-web-resources-cdn: everything comes from your hub, nothing from Google's servers.
       - run: flutter build web --release --no-web-resources-cdn
       - name: Zip the web app
-        run: cd build/web && zip -qr ../../../Gipsy-Web.zip .
+        run: cd build/web && zip -qr ../../../Nexus-Web.zip .
       - uses: actions/upload-artifact@v4
         with:
-          name: gipsy-web
-          path: Gipsy-Web.zip
+          name: nexus-web
+          path: Nexus-Web.zip
       - name: Publish to the web-app release
         if: github.event_name != 'pull_request'
         working-directory: .
@@ -49,6 +49,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete web-app --yes --cleanup-tag || true
-          gh release create web-app Gipsy-Web.zip --target "$GITHUB_SHA" --prerelease \
-            --title "Gipsy web app (latest)" \
-            --notes "Newest web build of the Gipsy app. On the PC, run gipsy_hub\\install_web_app.bat to install it. See docs/WEB-APP.md."
+          gh release create web-app Nexus-Web.zip --target "$GITHUB_SHA" --prerelease \
+            --title "Nexus web app (latest)" \
+            --notes "Newest web build of the Nexus app. On the PC, run gipsy_hub\\install_web_app.bat to install it. See docs/WEB-APP.md."
