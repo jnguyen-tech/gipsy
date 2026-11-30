@@ -17,6 +17,10 @@ class ChatLine {
 
   /// Tools the hub used for this reply, e.g. "Checking the news: gold".
   final List<String> tools = [];
+
+  /// The Nexus agent that answered, e.g. "Striker Eureka" (null = older hub).
+  String? agentName;
+  String? agentKey;
   bool get isUser => role == 'user';
 }
 
@@ -258,6 +262,10 @@ class GipsyBrain extends ChangeNotifier {
             notifyListeners();
           case 'tool':
             reply.tools.add(ev.text);
+            notifyListeners();
+          case 'agent':
+            reply.agentName = ev.agentName;
+            reply.agentKey = ev.agent;
             notifyListeners();
           case 'error':
             gotError = true;

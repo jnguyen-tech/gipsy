@@ -11,3 +11,5 @@ gipsy_hub/calendars.json
 docker-data/
 gipsy_hub/voice_samples/
 gipsy_hub/web/
+gipsy_hub/memory/
+docker-data/hub/memory/

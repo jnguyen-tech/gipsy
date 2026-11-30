@@ -283,6 +283,18 @@ Try asking Gipsy: "What's in the news today?", "Where's gold right now and is it
 
 Tests (no internet or Ollama needed): `cd gipsy_hub` then `python -m unittest discover tests`.
 
+## Nexus agents: one voice, a team behind it
+
+Gipsy is now the router of a small team. Every question goes to the agent best suited to it, each with its own prompt, tools and model, and Gipsy says "Drifting to Striker Eureka." when it hands over:
+
+* **Gipsy Danger** (qwen3:8b): router and everyday chat
+* **Striker Eureka** (qwen3:14b, falls back to 8b): markets tutor and your portfolio
+* **Cherno Alpha** (qwen3:8b + nomic-embed-text): memory of notes and past chats, school and study help
+* **Crimson Typhoon** (qwen3:4b, falls back to 8b): to-do list, appointments, weekly briefing
+* **Coyote Tango** (qwen3:1.7b): always-on scout for a future mini PC (off for now)
+
+Models are swapped in and out of the 12 GB graphics card automatically. Everything is set in `gipsy_hub/agents.json`. The full guide, with voice test steps: [docs/AGENTS.md](docs/AGENTS.md).
+
 ## How it works (for the write-up)
 
 * **Wake word:** the app learns how loud your room is. When it hears a sound clearly above that, it records until you go quiet. Only those short clips go to Whisper on the PC. If the text starts with "Hey Gipsy" (or Whisper's spellings of it: Gypsy, Jipsy and so on), Gipsy wakes up. No audio ever leaves your network.
@@ -311,6 +323,9 @@ gipsy_hub/
   install_web_app.bat downloads the newest web app into gipsy_hub/web
   tools.py           news, web search, prices, EMAs, FRED data the model can call
   knowledge.py       the RAG search over knowledge/*.md
+  agents.json        the Nexus agents: names, roles, models, tools, keywords, prompts
+  agents.py          the router, model fallbacks and VRAM swaps
+  memory.py          Cherno Alpha's notes + past-chat memory (remember / recall tools)
   markets.py         market calendar (Fed, CPI, jobs, earnings, holidays) + portfolio.json
   knowledge/         markets lessons (TradingView, EMAs, gold/silver/bonds/crypto/housing)
   tests/             offline tests with a fake Ollama
@@ -321,6 +336,7 @@ gipsy_hub/
 docker-compose.yml   hub + Open WebUI (+ Home Assistant) in one command
 .env.example         settings for docker-compose (copy to .env)
 docs/DOCKER.md       beginner's guide to the Docker setup
+docs/AGENTS.md       how the Nexus agents and router work, and how to test them by voice
 docs/VOICE.md        Gipsy's voices, sample clips, speed tips
 docs/WEB-APP.md      Gipsy on iPhone/iPad from Safari's Home Screen (Tailscale https)
 docs/images/         screenshots and renders used in this README
