@@ -1,4 +1,10 @@
 fastapi>=0.115
+# New FastAPI versions bring OpenTelemetry for built-in request telemetry.
+# opentelemetry-api 1.46 changed get_logger() to keyword-only arguments, and
+# FastAPI still passes them positionally, so every request crashed with
+# "get_logger() takes 1 positional argument". Stay below 1.46 until FastAPI
+# catches up.
+opentelemetry-api>=1.44,<1.46
 uvicorn[standard]>=0.30
 httpx>=0.27
 python-multipart>=0.0.9
