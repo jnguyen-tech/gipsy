@@ -31,6 +31,7 @@ import tempfile
 import threading
 import time
 import wave
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, AsyncIterator, Optional
@@ -214,7 +215,16 @@ def check_key(x_gipsy_key: Optional[str] = Header(default=None)) -> None:
         raise HTTPException(status_code=401, detail="Wrong or missing X-Gipsy-Key")
 
 
-app = FastAPI(title="Gipsy Hub", version="1.1")
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # Runs once when the hub starts (before "yield") and once when it stops
+    # (after). Replaces the old @app.on_event("startup"), which FastAPI
+    # deprecated.
+    await warm_up()
+    yield
+
+
+app = FastAPI(title="Gipsy Hub", version="1.1", lifespan=lifespan)
 
 # Lets the optional browser build of the app talk to the hub too.
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
@@ -910,7 +920,6 @@ async def preload_model() -> None:
         log.warning("Couldn't preload %s: %s", model, e)
 
 
-@app.on_event("startup")
 async def warm_up() -> None:
     # Load the voice + Whisper in the background so the first request is fast.
     async def _load() -> None:
